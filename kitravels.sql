@@ -1,17 +1,18 @@
 -- Usuários do aplicativo
 CREATE TABLE usuarios (
-  id SERIAL PRIMARY KEY,
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   nome VARCHAR(150) NOT NULL,
   email VARCHAR(255) NOT NULL UNIQUE,
-  senha_hash VARCHAR(255) NOT NULL,
+  senha_hash BYTEA NOT NULL,
+  senha_salt BYTEA NOT NULL,
   telefone VARCHAR(30),
   criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 -- Viagens
 CREATE TABLE viagens (
-  id SERIAL PRIMARY KEY,
-  usuario_id INT NOT NULL,
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  usuario_id UUID NOT NULL,
   titulo VARCHAR(255) NOT NULL,
   descricao TEXT,
   data_inicio DATE,
@@ -21,10 +22,10 @@ CREATE TABLE viagens (
   FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
 );
 
--- Roteiros (uma viagem pode ter vários roteiros diferentes)
+-- Roteiros (uma viagem pode ter vários roteiros diferentes
 CREATE TABLE roteiros (
-  id SERIAL PRIMARY KEY,
-  viagem_id INT NOT NULL,
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  viagem_id UUID NOT NULL,
   nome VARCHAR(200) NOT NULL,
   descricao TEXT,
   criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -42,8 +43,8 @@ CREATE TYPE tipo_roteiro_item AS ENUM (
 
 -- Itens de roteiro (atividades diárias, pontos turísticos, restaurantes, eventos)
 CREATE TABLE roteiro_itens (
-  id SERIAL PRIMARY KEY,
-  roteiro_id INT NOT NULL,
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  roteiro_id UUID NOT NULL,
   data_item DATE NOT NULL,
   hora_inicio TIME,
   hora_fim TIME,
@@ -58,13 +59,13 @@ CREATE TABLE roteiro_itens (
   FOREIGN KEY (roteiro_id) REFERENCES roteiros(id) ON DELETE CASCADE
 );
 
--- Índice para roteiro_itens (criado separadamente)
+-- Índice para roteiro_itens
 CREATE INDEX idx_roteiro_itens_data_ordem ON roteiro_itens (roteiro_id, data_item, ordem);
 
 -- Voos (uma viagem pode ter vários voos)
 CREATE TABLE voos (
-  id SERIAL PRIMARY KEY,
-  viagem_id INT NOT NULL,
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  viagem_id UUID NOT NULL,
   numero_voo VARCHAR(30),
   companhia VARCHAR(100),
   origem VARCHAR(100),
@@ -79,12 +80,12 @@ CREATE TABLE voos (
   FOREIGN KEY (viagem_id) REFERENCES viagens(id) ON DELETE CASCADE
 );
 
--- Índice para voos (criado separadamente)
+-- Índice para voos
 CREATE INDEX idx_voos_viagem_partida ON voos (viagem_id, partida);
 
 -- Categorias de gastos
 CREATE TABLE categorias_gastos (
-  id SERIAL PRIMARY KEY,
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   codigo VARCHAR(50) UNIQUE NOT NULL,
   nome VARCHAR(100) NOT NULL,
   descricao TEXT
@@ -92,11 +93,11 @@ CREATE TABLE categorias_gastos (
 
 -- Gastos da viagem
 CREATE TABLE gastos (
-  id SERIAL PRIMARY KEY,
-  viagem_id INT NOT NULL,
-  roteiro_item_id INT,
-  usuario_pagou_id INT,
-  categoria_id INT NOT NULL,
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  viagem_id UUID NOT NULL,
+  roteiro_item_id UUID,
+  usuario_pagou_id UUID,
+  categoria_id UUID NOT NULL,
   valor DECIMAL(12,2) NOT NULL,
   moeda CHAR(3) DEFAULT 'BRL',
   data_gasto DATE,
