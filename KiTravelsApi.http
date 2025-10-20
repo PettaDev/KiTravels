@@ -1,0 +1,6 @@
+@KiTravelsApi_HostAddress = http://localhost:5027
+
+GET {{KiTravelsApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

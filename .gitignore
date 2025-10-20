@@ -1,0 +1,12 @@
+.env
+appsettings.Development.json
+[Bb]in/
+[Oo]bj/
+.vs/
+*.suo
+*.user
+*.userprefs
+[Pp]ackages/
+*.nupkg
+[Ll]ogs/
+*.log
